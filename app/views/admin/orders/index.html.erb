@@ -1,3 +1,11 @@
+<!-- Admin view displaying a list of all orders in the system. Shows a table with key information about each order 
+and allows updating the order status directly from the list and navigating to the details of a selected order -->
+
+<!-- Assumes Admin::OrdersController provides : @orders : collection of all orders, sorted by creation date (newest first)
+This view uses : order instance method: total_price, order.user association (belongs_to :user)
+nested admin_order_path routes for viewing and updating orders
+Access is restricted to administrators (authorization handled in the controller) -->
+
 <div class="max-w-7xl mx-auto px-4 py-8">
   <h1 class="text-3xl font-bold mb-6">Zarządzanie zamówieniami</h1>
 
@@ -25,12 +33,31 @@
             <td class="px-6 py-4"><%= order.user.phone %></td>
             <td class="px-6 py-4"><%= number_to_currency(order.total_price) %></td>
             <td class="px-6 py-4">
+
+              <!-- Status update form. Each table row has its own form 
+              form_with - rails method that generates an HTML form, model: order - the form is connected to the order object. Rails automatically sets the 
+              form ID and field name prefixes (e.g. order[status]) , url: admin_order_path(order) - the URL where the form will be submitted
+              admin_order_path(order) generates /admin/orders/:id %>, method: :patch - HTTP method PATCH (updates an existing resource)
+              In HTML forms this is implemented as POST + hidden _method=patch
+              local: true - the form will be submitted as a standard request and the page will be reloaded after submission
+              do |f| - opens the form builder block, f is the form object used to generate form fields-->
+
               <%= form_with model: order, url: admin_order_path(order), method: :patch, local: true, class: "flex gap-2" do |f| %>
+                <!-- f.select generates an HTML select element, :status is the Order model attribute being updated (order[status])
+                options_for_select - generates options for the dropdown
+                First argument : array of [label, value] pairs for each option
+                Second argument : order.status - current order status. If order.status == "nowe", the "Nowe" option will be selected
+                class: - casual CSS class %#>
                 <%= f.select :status, options_for_select([['Nowe', 'nowe'], ['Opłacone', 'oplacone'], ['Wysłane', 'wyslane'], ['Dostarczone', 'dostarczone']], order.status), class: "border rounded px-2 py-1 text-sm" %>
                 <%= f.submit "Zmień", class: "bg-indigo-600 text-white px-3 py-1 rounded text-sm hover:bg-indigo-700" %>
               <% end %>
             </td>
             <td class="px-6 py-4">
+              <!-- link_to - Rails method that creates an HTML anchor tag (<a>) 
+              First argument: "Podgląd" - text displayed in the link (link label). This is what the user sees and clicks 
+              Second argument: admin_order_path(order). Helper name: admin_order_path. Comes from: namespace :admin + resources :orders
+              Generates path like: /admin/orders/:id -->
+
               <%= link_to "Podgląd", admin_order_path(order), class: "text-indigo-600 hover:underline" %>
             </td>
           </tr>

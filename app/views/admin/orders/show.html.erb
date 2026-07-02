@@ -1,5 +1,19 @@
+<!-- Admin order details view displays full order information : customer data, product list, totals, and status and allows navigation back to orders list
+ and access to order status editing -->
+
+<!--Assumes Admin::OrdersController provides :@order : the order object with preloaded associations (user,order_items).
+The view relies on: `order.user` association (`belongs_to :user`) to display customer information,
+the `order.order_items` association (`has_many`) to display the products included in the order,
+the `number_to_currency` helper to format prices,
+the `admin_orders_path` helper to navigate back to the orders list,
+an HTML anchor to scroll to the corresponding order in the list-->
+
 <div class="max-w-4xl mx-auto px-4 py-8">
   <h1 class="text-3xl font-bold mb-2">Zamówienie #<%= @order.id %></h1>
+  <!-- @order - the order object passed from the controller Admin::OrdersController#show
+.created_at - rails provided method that returns the timestamp (`DateTime` or `Time`) representing when the record was created.
+.strftime(...) - built-in Ruby method ("string format time") that formats a date/time object into a string according to the specified pattern.
+"%d.%m.%Y %H:%M:%S" - formatting pattern that defines how the date and time are displayed -->
   <p class="text-gray-600 mb-6">Złożone: <%= @order.created_at.strftime("%d.%m.%Y %H:%M:%S") %></p>
 
   <div class="bg-white shadow rounded-lg p-6 mb-6">
@@ -27,6 +41,7 @@
         <% @order.order_items.each do |item| %>
           <tr>
             <td class="px-4 py-2"><%= item.product.name %></td>
+            <!--For polish currency conversion : <%= number_to_currency(item.price, unit: "zł", format: "%n %u", delimiter: " ", separator: ",") %>-->
             <td class="px-4 py-2 text-right"><%= number_to_currency(item.price) %></td>
             <td class="px-4 py-2 text-center"><%= item.quantity %></td>
             <td class="px-4 py-2 text-right"><%= number_to_currency(item.price * item.quantity) %></td>
@@ -36,6 +51,7 @@
       <tfoot class="bg-gray-100 font-bold">
         <tr>
           <td colspan="3" class="px-4 py-2 text-right">Razem:</td>
+          <!-- Same logic as in app/models/cart.rb
           <td class="px-4 py-2 text-right"><%= number_to_currency(@order.order_items.sum { |i| i.price * i.quantity }) %></td>
         </tr>
       </tfoot>
